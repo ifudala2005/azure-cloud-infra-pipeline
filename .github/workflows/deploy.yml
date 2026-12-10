@@ -1,0 +1,38 @@
+name: Deploy App to Azure VM
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+      - name: Copy application files to Azure VM
+        run: |
+          scp -o StrictHostKeyChecking=no -i ~/.ssh/deploy_key \
+            -r app nginx docker-compose.yml \
+            ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}:~/cloudapp/
+
+      - name: Rebuild containers and run healthcheck
+        run: |
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/deploy_key \
+            ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }} << 'EOF'
+            cd ~/cloudapp
+            docker compose up -d --build
+            docker image prune -f
+            sleep 3
+            curl -fsS http://localhost/health
+          EOF
