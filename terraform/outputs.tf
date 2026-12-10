@@ -1,14 +1,9 @@
 output "public_ip_address" {
-  description = "Publiczny adres IP maszyny w Azure"
+  description = "Public IP address of the Ubuntu VM"
   value       = azurerm_public_ip.pip.ip_address
 }
 
-output "ssh_command" {
-  description = "Gotowa komenda do połączenia z serwerem"
-  value       = "ssh -i ~/.ssh/azure_cloud_key ${var.admin_username}@${azurerm_public_ip.pip.ip_address}"
-}
-
 output "storage_account_name" {
-  description = "Wygenerowana nazwa konta Storage na backupy"
+  description = "Generated name of the Azure Storage Account for DB backups"
   value       = azurerm_storage_account.storage.name
 }

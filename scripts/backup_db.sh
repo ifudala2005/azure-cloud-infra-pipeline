@@ -8,16 +8,16 @@ TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 BACKUP_FILE="/tmp/clouddb_${TIMESTAMP}.sql.gz"
 CONTAINER_NAME="db-backups"
 
-# 1. Zrzut bazy PostgreSQL z kontenera i kompresja gzip
+# Dump PostgreSQL database from container and compress with gzip
 docker exec cloudlab-db pg_dump -U clouduser clouddb | gzip > "$BACKUP_FILE"
 
-# 2. Upewnienie się, że kontener Blob istnieje
+# Ensure target Blob container exists
 az storage container create \
   --name "$CONTAINER_NAME" \
   --connection-string "$AZURE_STORAGE_CONNECTION_STRING" \
   --only-show-errors >/dev/null
 
-# 3. Wysyłka archiwum do Azure Blob Storage
+# Upload compressed backup archive to Azure Blob Storage
 az storage blob upload \
   --container-name "$CONTAINER_NAME" \
   --file "$BACKUP_FILE" \
@@ -26,6 +26,6 @@ az storage blob upload \
   --overwrite \
   --only-show-errors
 
-# 4. Sprzątanie pliku tymczasowego z dysku VM
+# Clean up temporary local file
 rm -f "$BACKUP_FILE"
 echo "[$(date)] Backup uploaded: clouddb_${TIMESTAMP}.sql.gz"
