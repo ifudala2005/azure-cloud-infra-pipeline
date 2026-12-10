@@ -1,17 +1,15 @@
-# Losowy ciąg znaków, bo nazwa Storage Account musi być unikalna na całym świecie
+# Storage Account names must be globally unique across Azure
 resource "random_string" "suffix" {
   length  = 6
   special = false
   upper   = false
 }
 
-# 1. Folder na wszystkie zasoby projektu
 resource "azurerm_resource_group" "rg" {
   name     = "rg-${var.project_name}"
   location = var.location
 }
 
-# 2. Sieć wirtualna i podsieć
 resource "azurerm_virtual_network" "vnet" {
   name                = "vnet-${var.project_name}"
   address_space       = ["10.0.0.0/16"]
@@ -26,7 +24,6 @@ resource "azurerm_subnet" "subnet" {
   address_prefixes     = ["10.0.1.0/24"]
 }
 
-# 3. Publiczny adres IP
 resource "azurerm_public_ip" "pip" {
   name                = "pip-${var.project_name}"
   location            = azurerm_resource_group.rg.location
@@ -35,7 +32,7 @@ resource "azurerm_public_ip" "pip" {
   sku                 = "Standard"
 }
 
-# 4. Firewall (NSG) - wpuszczamy tylko SSH (22) i HTTP (80)
+# Allow only SSH (22) and HTTP (80) inbound traffic
 resource "azurerm_network_security_group" "nsg" {
   name                = "nsg-${var.project_name}"
   location            = azurerm_resource_group.rg.location
@@ -66,7 +63,6 @@ resource "azurerm_network_security_group" "nsg" {
   }
 }
 
-# 5. Karta sieciowa i podpięcie firewalla
 resource "azurerm_network_interface" "nic" {
   name                = "nic-${var.project_name}"
   location            = azurerm_resource_group.rg.location
@@ -85,7 +81,6 @@ resource "azurerm_network_interface_security_group_association" "nic_nsg" {
   network_security_group_id = azurerm_network_security_group.nsg.id
 }
 
-# 6. Maszyna wirtualna Ubuntu Server 24.04 LTS
 resource "azurerm_linux_virtual_machine" "vm" {
   name                = "vm-${var.project_name}"
   resource_group_name = azurerm_resource_group.rg.name
@@ -115,7 +110,7 @@ resource "azurerm_linux_virtual_machine" "vm" {
   }
 }
 
-# 7. Storage Account + kontener Blob na backupy bazy danych
+# Storage Account and private Blob container for automated PostgreSQL backups
 resource "azurerm_storage_account" "storage" {
   name                     = "st${var.project_name}${random_string.suffix.result}"
   resource_group_name      = azurerm_resource_group.rg.name
