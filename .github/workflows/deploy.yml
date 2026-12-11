@@ -33,6 +33,5 @@ jobs:
             cd ~/cloudapp
             docker compose up -d --build
             docker image prune -f
-            sleep 5
-            curl -fsS http://localhost/health
+            curl -fsS --retry 10 --retry-delay 3 --retry-connrefused http://localhost/health
           EOF
