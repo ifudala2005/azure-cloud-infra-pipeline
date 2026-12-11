@@ -23,7 +23,7 @@ jobs:
       - name: Copy application files to Azure VM
         run: |
           scp -o StrictHostKeyChecking=no -i ~/.ssh/deploy_key \
-            -r app nginx docker-compose.yml \
+            -r app nginx prometheus grafana docker-compose.yml \
             ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}:~/cloudapp/
 
       - name: Rebuild containers and run healthcheck
@@ -33,6 +33,6 @@ jobs:
             cd ~/cloudapp
             docker compose up -d --build
             docker image prune -f
-            sleep 3
+            sleep 5
             curl -fsS http://localhost/health
           EOF

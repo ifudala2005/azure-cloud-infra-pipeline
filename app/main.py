@@ -4,6 +4,7 @@ from fastapi import FastAPI, Depends
 from pydantic import BaseModel
 from sqlalchemy import create_engine, Column, Integer, String
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
+from prometheus_fastapi_instrumentator import Instrumentator
 
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://clouduser:cloudpass123@db:5432/clouddb")
 
@@ -20,6 +21,9 @@ class NoteCreate(BaseModel):
     title: str
 
 app = FastAPI(title="Azure Cloud Lab API")
+
+# Expose Prometheus metrics at /metrics
+Instrumentator().instrument(app).expose(app)
 
 @app.on_event("startup")
 def startup():
