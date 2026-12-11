@@ -34,5 +34,6 @@ jobs:
             docker compose up -d --build
             docker compose restart nginx grafana
             docker image prune -f
-            curl -fsS --retry 10 --retry-delay 3 --retry-connrefused http://localhost/health
+            sleep 3
+            curl -fsS --retry 10 --retry-delay 3 --retry-all-errors http://localhost/health
           EOF
