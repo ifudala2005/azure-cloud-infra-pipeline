@@ -32,7 +32,7 @@ jobs:
             ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }} << 'EOF'
             cd ~/cloudapp
             docker compose up -d --build
-            docker compose restart nginx
+            docker compose restart nginx grafana
             docker image prune -f
             curl -fsS --retry 10 --retry-delay 3 --retry-connrefused http://localhost/health
           EOF
