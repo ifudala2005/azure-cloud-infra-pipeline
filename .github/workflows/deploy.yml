@@ -34,6 +34,6 @@ jobs:
             docker compose up -d --build
             docker compose restart nginx grafana
             docker image prune -f
-            sleep 3
+            sleep 4
             curl -fsS --retry 10 --retry-delay 3 --retry-all-errors http://localhost/health
           EOF
